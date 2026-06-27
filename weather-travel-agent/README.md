@@ -1,4 +1,4 @@
-# Yatra Agent — Spring AI Travel Planner (Weather + Flights + Hotels, India)
+# Trip-Maker Agent — Spring AI Travel Planner (Weather + Flights + Hotels, India)
 
 An agentic Spring AI application that, from a single natural-language chat message, can:
 
