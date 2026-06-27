@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Planner Agent — AI Travel Planner</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+        :root {
+            --ink: #1f1b16;
+            --paper: #f6efe2;
+            --saffron: #d9762b;
+            --indigo: #2b3a55;
+            --teal: #2f6f63;
+            --line: #d8cdb4;
+            --card: #fffaf0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding: 1.5rem 2rem 1rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            font-family: 'Fraunces', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        .brand span { color: var(--saffron); }
+
+        .tagline {
+            font-size: 0.8rem;
+            color: var(--indigo);
+            opacity: 0.75;
+        }
+
+        .layout {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem 3rem;
+        }
+
+        .route-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.78rem;
+            color: var(--teal);
+            margin-bottom: 1.25rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+        .route-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+        .route-strip .dash { flex: 1; height: 1px; background: repeating-linear-gradient(to right, var(--teal) 0 6px, transparent 6px 11px); }
+
+        #chatWindow {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            min-height: 420px;
+            max-height: 58vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .msg {
+            margin-bottom: 1.1rem;
+            max-width: 85%;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+        .msg.user {
+            margin-left: auto;
+            background: var(--indigo);
+            color: var(--paper);
+            padding: 0.7rem 1rem;
+            border-radius: 10px 10px 2px 10px;
+        }
+        .msg.agent {
+            margin-right: auto;
+            border-left: 2px solid var(--saffron);
+            padding-left: 0.9rem;
+        }
+        .msg.agent .label {
+            display: block;
+            font-family: 'Fraunces', serif;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--saffron);
+            margin-bottom: 0.25rem;
+        }
+        .msg.system {
+            font-size: 0.82rem;
+            color: #8a7f68;
+            font-style: italic;
+        }
+
+        .composer {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.6rem;
+        }
+        #userInput {
+            flex: 1;
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--card);
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--ink);
+        }
+        #userInput:focus {
+            outline: 2px solid var(--saffron);
+            outline-offset: 1px;
+        }
+        #sendBtn {
+            background: var(--saffron);
+            color: var(--paper);
+            border: none;
+            padding: 0 1.4rem;
+            border-radius: 4px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+        #sendBtn:hover { opacity: 0.85; }
+        #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .examples {
+            margin-top: 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .example-chip {
+            font-size: 0.78rem;
+            border: 1px solid var(--line);
+            background: var(--card);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--indigo);
+        }
+        .example-chip:hover { border-color: var(--saffron); color: var(--saffron); }
+
+        .disclaimer {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: #8a7f68;
+            border-top: 1px solid var(--line);
+            padding-top: 0.9rem;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .msg { animation: rise 0.25s ease; }
+        }
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand">Trip-Maker <span>Agent</span></div>
+    <div class="tagline">Weather-aware trip planning for India</div>
+</div>
+
+<div class="layout">
+    <div class="route-strip">
+        <span>Weather</span><span class="dot"></span><span class="dash"></span>
+        <span>Flights</span><span class="dot"></span><span class="dash"></span>
+        <span>Hotels</span>
+    </div>
+
+    <div id="chatWindow">
+        <div class="msg system">Ask me to plan a trip — e.g. tell me where you're going and when, and I'll check the live forecast, build you a flight search link, and find the cheapest hotel.</div>
+    </div>
+
+    <div class="composer">
+        <input type="text" id="userInput" placeholder="e.g. I want to travel from Mumbai to Goa on 5 July for 3 nights, 2 people" autocomplete="off" />
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+
+    <div class="examples">
+        <div class="example-chip" onclick="useExample(this)">Plan a 3-night trip from Delhi to Goa starting July 10</div>
+        <div class="example-chip" onclick="useExample(this)">What's the weather like in Jaipur this week?</div>
+        <div class="example-chip" onclick="useExample(this)">Find me the cheapest hotel in Udaipur for 2 nights from July 15</div>
+    </div>
+
+    <div class="disclaimer">
+        Flight links open MakeMyTrip's live search results — booking and payment always happen on MakeMyTrip itself.
+        Hotel prices shown here are illustrative sample data unless a live hotel API has been configured (see README).
+    </div>
+</div>
+
+<script>
+    let conversationId = null;
+    const chatWindow = document.getElementById('chatWindow');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function appendMessage(text, role, label) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + role;
+        if (role === 'agent') {
+            const labelEl = document.createElement('span');
+            labelEl.className = 'label';
+            labelEl.textContent = label || 'Yatra Agent';
+            div.appendChild(labelEl);
+            div.appendChild(document.createTextNode(text));
+        } else {
+            div.textContent = text;
+        }
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        return div;
+    }
+
+    function useExample(el) {
+        userInput.value = el.textContent;
+        userInput.focus();
+    }
+
+    async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        appendMessage(message, 'user');
+        userInput.value = '';
+        sendBtn.disabled = true;
+
+        const thinking = appendMessage('Thinking — checking weather / flights / hotels…', 'system');
+
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message, conversationId })
+            });
+
+            if (!res.ok) {
+                throw new Error('Request failed: ' + res.status);
+            }
+
+            const data = await res.json();
+            conversationId = data.conversationId;
+            thinking.remove();
+            appendMessage(data.reply, 'agent');
+        } catch (err) {
+            thinking.remove();
+            appendMessage('Something went wrong reaching the agent: ' + err.message, 'system');
+        } finally {
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    }
+
+    userInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+</script>
+
+</body>
+</html>

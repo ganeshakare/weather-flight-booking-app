@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: weather-travel-agent
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.3
+
+  thymeleaf:
+    cache: false
+
+  cache:
+    cache-names: weatherForecast
+    caffeine:
+      spec: maximumSize=2000,expireAfterWrite=15m
+
+app:
+  hotels:
+    # true -> uses MockHotelProvider (sample data, no API key needed)
+    # set to false once you wire a real HotelProvider implementation
+    mock-enabled: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: INFO
+    com.travel.agent: DEBUG
